@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-commerce Shopping Cart — Inheritance (CSCI 301 Project 2)</title>
+  <style>
+    :root {
+      /* ===== Blue theme requested: #3944BC ===== */
+      --blue: #757C88;
+      --blue-bright: #9aa1ad;
+      --blue-soft: #b9bfc9;
+      --bg: #0c0e12;
+      --bg2: #141821;
+      --panel: rgba(255,255,255,.05);
+      --panel-strong: rgba(255,255,255,.09);
+      --line: rgba(154,161,173,.24);
+      --text: #f3f5fc;
+      --muted: #aeb6d8;
+      --soft: #6f7aa8;
+      --green: #54d28c;
+      --gold: #f5b84b;
+      --coral: #ff7f6e;
+      --violet: #aa8cff;
+      --shadow: 0 24px 60px rgba(4,8,24,.5);
+      --radius: 9px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(117,124,136,.30), transparent 38%),
+        radial-gradient(circle at 88% 10%, rgba(154,161,173,.16), transparent 32%),
+        radial-gradient(circle at 60% 100%, rgba(185,191,201,.10), transparent 42%),
+        linear-gradient(135deg, #0c0e12 0%, #141821 55%, #0a0c10 100%);
+    }
+
+    button { font: inherit; color: inherit; }
+    .deck { height: 100vh; display: grid; grid-template-rows: 1fr auto; }
+    .slides { position: relative; min-height: 0; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: clamp(22px, 3.6vw, 54px);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(30px) scale(.985);
+      transition: opacity .28s ease, transform .28s ease;
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+    .kicker {
+      margin: 0 0 8px;
+      color: var(--blue-soft);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+    h1 { font-size: clamp(38px, 6vw, 78px); line-height: .96; max-width: 1000px; }
+    h2 { font-size: clamp(28px, 3.6vw, 50px); line-height: 1.02; }
+    h3 { font-size: clamp(17px, 1.9vw, 24px); }
+    p { margin: 0; color: var(--muted); font-size: clamp(15px, 1.3vw, 19px); line-height: 1.5; }
+    .slide-no { color: var(--soft); font-weight: 800; font-size: 15px; white-space: nowrap; }
+
+    .content { min-height: 0; display: grid; gap: 16px; align-content: center; overflow: auto; }
+    .two { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: stretch; }
+    .three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .split-wide { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); }
+    .split-code { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); }
+    .grid { display: grid; gap: 14px; min-width: 0; }
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: clamp(15px, 1.9vw, 24px);
+      min-width: 0;
+    }
+    .panel h3 { margin-bottom: 9px; }
+    .panel p + p { margin-top: 9px; }
+    .accent-blue { border-color: rgba(154,161,173,.55); box-shadow: 0 0 0 1px rgba(154,161,173,.15), var(--shadow); }
+    .accent-green { border-color: rgba(84,210,140,.45); }
+    .accent-gold { border-color: rgba(245,184,75,.45); }
+    .accent-coral { border-color: rgba(255,127,110,.45); }
+    .accent-violet { border-color: rgba(185,191,201,.45); }
+
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(117,124,136,.18);
+      border-radius: 999px;
+      padding: 8px 13px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .pill.gold { background: rgba(245,184,75,.14); border-color: rgba(245,184,75,.4); }
+    .big-number {
+      display: block;
+      color: #fff;
+      font-size: clamp(30px, 4.4vw, 58px);
+      line-height: 1;
+      font-weight: 850;
+      margin-bottom: 6px;
+      background: linear-gradient(120deg, var(--blue-bright), var(--blue-soft));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .label { color: var(--muted); font-size: 14px; line-height: 1.35; }
+    .list { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+    .list li {
+      position: relative;
+      padding-left: 22px;
+      color: var(--muted);
+      line-height: 1.42;
+      font-size: clamp(14px, 1.2vw, 18px);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .55em;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--blue-bright);
+      box-shadow: 0 0 16px rgba(154,161,173,.7);
+    }
+    .list.green li::before { background: var(--green); box-shadow: 0 0 16px rgba(84,210,140,.6); }
+    .list.coral li::before { background: var(--coral); box-shadow: 0 0 16px rgba(255,127,110,.6); }
+
+    /* ===== Code blocks ===== */
+    .code {
+      font-family: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      background: rgba(3,6,18,.66);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: #dfe4ff;
+      font-size: clamp(11.5px, 1vw, 14.5px);
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+      max-height: 100%;
+      tab-size: 2;
+    }
+    .code .cm { color: #6f7aa8; font-style: italic; }
+    .code .kw { color: #8a93ee; font-weight: 700; }
+    .code .fn { color: #54d28c; }
+    .code .str { color: #f5b84b; }
+    .code .num { color: #ff9f8e; }
+    .code .hl { background: rgba(84,210,140,.16); display: inline-block; width: 100%; }
+    .code .bad { background: rgba(255,127,110,.14); display: inline-block; width: 100%; }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px; font-weight: 800; letter-spacing: .04em;
+      padding: 4px 9px; border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .tag.fix { background: rgba(84,210,140,.16); color: #97e9bd; border: 1px solid rgba(84,210,140,.5); }
+    .tag.bug { background: rgba(255,127,110,.14); color: #ffb3a6; border: 1px solid rgba(255,127,110,.5); }
+    .tag.blue { background: rgba(154,161,173,.18); color: var(--blue-soft); border: 1px solid rgba(154,161,173,.5); }
+
+    /* ===== Pipeline / steps ===== */
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: stretch; }
+    .step {
+      border: 1px solid var(--line);
+      background: rgba(117,124,136,.1);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 108px;
+      position: relative;
+    }
+    .step .nx { color: var(--blue-bright); font-weight: 850; font-size: 13px; }
+    .step strong { display: block; margin: 5px 0 7px; color: var(--text); }
+    .step span { color: var(--muted); font-size: 13.5px; line-height: 1.35; }
+
+    .table { width: 100%; border-collapse: collapse; color: var(--muted); font-size: clamp(13px, 1.1vw, 16.5px); }
+    .table th, .table td { text-align: left; border-bottom: 1px solid var(--line); padding: 11px 10px; vertical-align: top; }
+    .table th { color: var(--text); }
+    .table code { color: var(--blue-soft); font-family: "Cascadia Code", Consolas, monospace; font-size: .92em; }
+
+    /* ===== Interactive demo shell ===== */
+    .demo-stage {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(3,6,18,.4);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      min-height: 0;
+    }
+    .controls-row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+    .action-btn {
+      border: 1px solid rgba(154,161,173,.5);
+      background: rgba(117,124,136,.22);
+      border-radius: 999px;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 750;
+      transition: background .18s ease, transform .12s ease, border-color .18s ease;
+    }
+    .action-btn:hover { background: rgba(117,124,136,.4); border-color: var(--blue-bright); }
+    .action-btn:active { transform: translateY(1px); }
+    .action-btn.ghost { background: rgba(255,255,255,.04); border-color: var(--line); }
+    .action-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .pace { color: var(--soft); font-size: 13px; display: flex; align-items: center; gap: 7px; }
+    input[type="range"] { accent-color: var(--blue-bright); }
+
+    /* ===== Ring viz ===== */
+    .ring-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; min-height: 0; }
+    svg.ring { width: 100%; height: 100%; min-height: 300px; display: block; }
+    .node-circle { transition: fill .25s ease, stroke .25s ease; }
+    .log {
+      font-family: "Cascadia Code", Consolas, monospace;
+      background: rgba(3,6,18,.7);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow: auto;
+      color: #cfd6ff;
+      min-height: 220px;
+      max-height: 340px;
+    }
+    .log .ev-elect { color: var(--blue-soft); }
+    .log .ev-coord { color: var(--gold); }
+    .log .ev-ok { color: var(--green); }
+    .log .ev-wait { color: var(--coral); }
+    .log .ev-sys { color: var(--soft); }
+    .log .ev-rel { color: var(--violet); }
+    .log b { color: #fff; }
+
+    /* ===== Philosophers table viz ===== */
+    .phil-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+    .phil {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      padding: 12px 10px;
+      text-align: center;
+      transition: all .25s ease;
+    }
+    .phil .pname { font-weight: 850; color: var(--text); font-size: 15px; }
+    .phil .pstate { font-size: 12.5px; margin-top: 6px; font-weight: 700; letter-spacing: .03em; }
+    .phil.thinking { border-color: rgba(154,161,173,.35); }
+    .phil.thinking .pstate { color: var(--blue-soft); }
+    .phil.hungry { border-color: rgba(245,184,75,.55); background: rgba(245,184,75,.08); }
+    .phil.hungry .pstate { color: var(--gold); }
+    .phil.eating { border-color: rgba(84,210,140,.65); background: rgba(84,210,140,.13); box-shadow: 0 0 22px rgba(84,210,140,.25); }
+    .phil.eating .pstate { color: var(--green); }
+    .forks { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+    .fork { font-size: 15px; opacity: .35; transition: opacity .2s ease, transform .2s ease; }
+    .fork.held { opacity: 1; transform: scale(1.15); }
+    .stat-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .stat-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 13px; background: rgba(117,124,136,.1); }
+    .stat-box .sv { font-size: 26px; font-weight: 850; color: #fff; }
+    .stat-box .sl { font-size: 12px; color: var(--muted); }
+
+    .note { font-size: 13px; color: var(--soft); line-height: 1.45; }
+    .callout {
+      border-left: 3px solid var(--blue-bright);
+      background: rgba(117,124,136,.1);
+      padding: 11px 14px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: var(--muted);
+      font-size: clamp(14px,1.2vw,17px);
+      line-height: 1.45;
+    }
+    .callout.green { border-left-color: var(--green); background: rgba(84,210,140,.09); }
+
+    .out-term {
+      font-family: "Cascadia Code", Consolas, monospace;
+      background: #04060f;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: clamp(11px,.95vw,13.5px);
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+      color: #d7ddff;
+      max-height: 100%;
+    }
+    .out-term .h { color: var(--blue-soft); }
+    .out-term .ok { color: var(--green); font-weight: 700; }
+    .out-term .wait { color: var(--coral); }
+    .out-term .rel { color: var(--gold); }
+    .out-term .sys { color: var(--soft); }
+
+    /* ===== Controls bar ===== */
+    .controls {
+      height: 66px;
+      border-top: 1px solid var(--line);
+      background: rgba(4,6,16,.5);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 0 clamp(16px, 3vw, 36px);
+    }
+    .nav-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(154,161,173,.5);
+      background: rgba(117,124,136,.18);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .nav-btn:hover { background: rgba(117,124,136,.4); }
+    .progress { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .progress span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--blue-bright), var(--blue-soft)); }
+    .counter { color: var(--muted); font-weight: 800; min-width: 60px; text-align: right; }
+    .dots { display: flex; gap: 6px; justify-content: center; margin-top: 9px; flex-wrap: wrap; }
+    .dot-nav { width: 8px; height: 8px; border: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.22); cursor: pointer; }
+    .dot-nav.active { background: var(--blue-bright); }
+
+    @media (max-width: 950px) {
+      body { overflow: auto; }
+      html, body, .deck { min-height: 100%; height: auto; }
+      .slides { min-height: calc(100vh - 66px); }
+      .slide { position: relative; display: none; min-height: calc(100vh - 66px); }
+      .slide.active { display: grid; }
+      .two, .three, .split-wide, .split-code, .pipeline, .ring-wrap, .phil-board, .stat-strip { grid-template-columns: 1fr; }
+      .slide-head { flex-direction: column; }
+      .controls { position: sticky; bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <main class="slides" id="slides">
+      <!-- ===== Slide 1: Title ===== -->
+      <section class="slide active">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">CSCI 301 · Computer Science II · Project 2</p>
+            <h1>E-commerce Shopping Cart</h1>
+            <div class="hero-meta">
+              <span class="pill">Class inheritance</span>
+              <span class="pill">Templated Bag ADT</span>
+              <span class="pill">Operator overloading</span>
+              <span class="pill gold">Fall 2026</span>
+            </div>
+          </div>
+          <div class="slide-no">01 / 16</div>
+        </header>
+        <div class="content split-wide">
+          <div class="panel accent-blue">
+            <h3>What this project does</h3>
+            <p>Builds an online shopping system in C++ where a customer adds items to a cart, can buy multiples of the same item, removes items they change their mind about, and sees the running total cost.</p>
+            <p>The design rests on <b style="color:var(--blue-soft)">inheritance</b>: a <code>ShoppingCart</code> is a specialized <code>Bag</code> of <code>Item</code> objects that also keeps the total price in sync.</p>
+          </div>
+          <div class="grid three">
+            <div class="panel"><span class="big-number">3</span><span class="label">classes: Item, Bag&lt;T&gt;, ShoppingCart</span></div>
+            <div class="panel"><span class="big-number">3</span><span class="label">Item operators overloaded: == &gt;&gt; &lt;&lt;</span></div>
+            <div class="panel"><span class="big-number">0</span><span class="label">warnings — clean separate compilation</span></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 2: The problem ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Problem Description</p>
+            <h2>A Cart You Can Fill and Empty</h2>
+          </div>
+          <div class="slide-no">02 / 16</div>
+        </header>
+        <div class="content two">
+          <div class="panel accent-blue">
+            <h3>The behavior</h3>
+            <ul class="list">
+              <li><b>Add</b> items to the cart, entering name, unit price and quantity.</li>
+              <li><b>Duplicates allowed</b> — buying two of the same item is fine.</li>
+              <li><b>Remove</b> an item if you change your mind.</li>
+              <li><b>Show contents</b> with prices and the total cost.</li>
+            </ul>
+          </div>
+          <div class="grid">
+            <div class="panel accent-green">
+              <h3>Why inheritance fits</h3>
+              <p>A shopping cart <b>is a kind of bag</b> — it stores a collection of things and supports add / remove / list. Deriving from <code>Bag</code> reuses all of that and adds just one new idea: the total price.</p>
+            </div>
+            <div class="callout">Remove must handle two cases the assignment calls out explicitly: an item that <b>is</b> in the cart, and one that <b>is not</b> — each gives a different message.</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 3: Inheritance design ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">System Design</p>
+            <h2>The Class Hierarchy</h2>
+          </div>
+          <div class="slide-no">03 / 16</div>
+        </header>
+        <div class="content">
+          <div class="pipeline" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <div class="step"><span class="nx">INTERFACE &rarr;</span><strong>BagInterface&lt;T&gt;</strong><span>A pure-virtual ADT listing every bag operation: add, remove, contains, toVector, and more.</span></div>
+            <div class="step"><span class="nx">BASE &rarr;</span><strong>Bag&lt;T&gt;</strong><span>Array-based implementation of the interface, holding up to 10 items of any type T.</span></div>
+            <div class="step"><span class="nx">DERIVED</span><strong>ShoppingCart : Bag&lt;Item&gt;</strong><span>Specializes Bag for Items and adds a running total price; overrides add &amp; remove.</span></div>
+          </div>
+          <div class="two" style="display:grid;gap:14px;margin-top:6px">
+            <div class="panel accent-blue">
+              <h3>Generic vs. specific</h3>
+              <p><code>Bag&lt;T&gt;</code> is a <b>template</b> — it works for any item type. <code>ShoppingCart</code> locks that down to <code>Bag&lt;Item&gt;</code>, so it is no longer a template itself.</p>
+            </div>
+            <div class="panel accent-green">
+              <h3>The <code>Item</code> data type</h3>
+              <p>Each element is an <code>Item</code> with a name, unit price and quantity, plus the <code>==</code>, <code>&gt;&gt;</code> and <code>&lt;&lt;</code> operators the bag and the UI rely on.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== NEW: Inheritance visualized ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">System Design</p>
+            <h2>Inheritance, Visualized</h2>
+          </div>
+          <div class="slide-no">04 / 16</div>
+        </header>
+        <div class="content split-wide">
+          <div class="panel" style="display:grid;align-content:center">
+            <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;max-height:330px">
+              <!-- BagInterface -->
+              <rect x="120" y="14" width="220" height="74" rx="10" fill="rgba(117,124,136,.16)" stroke="rgba(154,161,173,.6)" stroke-width="2"/>
+              <text x="230" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Inter, sans-serif">BagInterface&lt;T&gt;</text>
+              <text x="230" y="60" text-anchor="middle" font-size="11" fill="#b9bfc9" font-family="Cascadia Code, monospace">abstract ADT</text>
+              <text x="230" y="76" text-anchor="middle" font-size="10.5" fill="#9aa1ad" font-family="Cascadia Code, monospace">pure virtual: add, remove, …</text>
+
+              <!-- arrow 1 -->
+              <line x1="230" y1="88" x2="230" y2="132" stroke="rgba(154,161,173,.7)" stroke-width="2"/>
+              <polygon points="230,90 224,104 236,104" fill="none" stroke="rgba(154,161,173,.8)" stroke-width="2"/>
+              <text x="248" y="116" font-size="10" fill="#9aa1ad" font-family="Inter, sans-serif" font-style="italic">implements</text>
+
+              <!-- Bag -->
+              <rect x="120" y="134" width="220" height="80" rx="10" fill="rgba(117,124,136,.2)" stroke="rgba(154,161,173,.7)" stroke-width="2"/>
+              <text x="230" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Inter, sans-serif">Bag&lt;T&gt;</text>
+              <text x="230" y="180" text-anchor="middle" font-size="11" fill="#b9bfc9" font-family="Cascadia Code, monospace">array of 10 items</text>
+              <text x="230" y="196" text-anchor="middle" font-size="10.5" fill="#9aa1ad" font-family="Cascadia Code, monospace">add · remove · toVector · …</text>
+
+              <!-- arrow 2 -->
+              <line x1="230" y1="214" x2="230" y2="258" stroke="rgba(154,161,173,.7)" stroke-width="2"/>
+              <polygon points="230,216 224,230 236,230" fill="none" stroke="rgba(154,161,173,.8)" stroke-width="2"/>
+              <text x="246" y="242" font-size="10" fill="#9aa1ad" font-family="Inter, sans-serif" font-style="italic">extends (is-a)</text>
+
+              <!-- ShoppingCart -->
+              <rect x="95" y="260" width="270" height="86" rx="10" fill="rgba(84,210,140,.13)" stroke="rgba(84,210,140,.6)" stroke-width="2"/>
+              <text x="230" y="287" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="Inter, sans-serif">ShoppingCart : Bag&lt;Item&gt;</text>
+              <text x="230" y="307" text-anchor="middle" font-size="11" fill="#97e9bd" font-family="Cascadia Code, monospace">+ double totalPrice</text>
+              <text x="230" y="324" text-anchor="middle" font-size="10.5" fill="#9aa1ad" font-family="Cascadia Code, monospace">overrides add &amp; remove</text>
+              <text x="230" y="339" text-anchor="middle" font-size="10.5" fill="#9aa1ad" font-family="Cascadia Code, monospace">getTotalPrice()</text>
+            </svg>
+          </div>
+          <div class="grid">
+            <div class="panel accent-blue">
+              <h3>Three layers of reuse</h3>
+              <p>The <b>interface</b> defines the contract, the <b>base</b> implements it once for any type, and the <b>derived</b> class specializes that machinery for <code>Item</code> while adding only what is new.</p>
+            </div>
+            <div class="panel accent-green">
+              <h3>"is-a" vs. "has-a"</h3>
+              <p>A <code>ShoppingCart</code> <b>is a</b> <code>Bag&lt;Item&gt;</code> (inheritance), and it <b>has a</b> <code>totalPrice</code> (composition). Recognizing which relationship applies is the core design decision.</p>
+            </div>
+            <div class="callout">Because <code>add</code> and <code>remove</code> are declared <code>virtual</code> in the interface, calling them through a base pointer still runs the cart's versions — true polymorphism.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Slide 4: Item class ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Class 1</p>
+            <h2>The Item Class</h2>
+          </div>
+          <div class="slide-no">05 / 16</div>
+        </header>
+        <div class="content split-wide">
+          <div class="panel accent-blue">
+            <h3>Members &amp; operators</h3>
+            <ul class="list">
+              <li><b>Three data members:</b> name, unit price, quantity.</li>
+              <li><b>Default + full constructors</b> — the default now initializes every field so nothing is garbage.</li>
+              <li><b>set / get</b> for each member; all getters are <code>const</code>.</li>
+              <li><b>operator==</b> compares all three fields; <b>&gt;&gt;</b> reads an item (friend); <b>&lt;&lt;</b> prints it.</li>
+            </ul>
+          </div>
+          <div class="grid">
+            <div class="panel accent-coral">
+              <h3><span class="tag fix">fixed</span> const output</h3>
+              <p>The original <code>operator&lt;&lt;</code> took <code>Item&amp;</code>, so a <code>const</code> item couldn't be printed. Changed to <code>const Item&amp;</code> — now the display helper can take the cart by const reference.</p>
+            </div>
+            <div class="callout green">Equality matters for remove: <code>operator==</code> only matches when name, price <b>and</b> quantity are all identical.</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 5: Item code ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Code Listing · Item.h &amp; Item.cpp</p>
+            <h2>Item — Declaration &amp; Operators <span class="tag fix">corrected</span></h2>
+          </div>
+          <div class="slide-no">06 / 16</div>
+        </header>
+        <div class="content split-code">
+          <div class="code" id="codeItem"></div>
+          <div class="grid">
+            <div class="panel accent-blue">
+              <h3>Friend vs. non-member</h3>
+              <p><code>&gt;&gt;</code> is a <b>friend</b> so it can write straight into the private fields; <code>&lt;&lt;</code> and <code>==</code> only read, so they use the public getters.</p>
+            </div>
+            <div class="panel accent-green">
+              <h3>javadoc comments</h3>
+              <p>Every class and function carries <code>/** … */</code> documentation, as the assignment requires (textbook pp. 759–760).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 6: Bag base class ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Class 2</p>
+            <h2>The Bag Base Class</h2>
+          </div>
+          <div class="slide-no">07 / 16</div>
+        </header>
+        <div class="content split-wide">
+          <div class="panel accent-blue">
+            <h3>An array-backed collection</h3>
+            <p>The <code>Bag&lt;T&gt;</code> template stores items in a fixed array of size 10 with an <code>itemCount</code>. Its key operations:</p>
+            <ul class="list" style="margin-top:10px">
+              <li><b>add</b> — append if there is room.</li>
+              <li><b>remove</b> — find the item, then fill the gap with the last element (fast removal).</li>
+              <li><b>getIndexOf</b> — private linear search powering <code>remove</code> and <code>contains</code>.</li>
+              <li><b>toVector</b> — copy contents out for display.</li>
+            </ul>
+          </div>
+          <div class="grid">
+            <div class="panel accent-coral">
+              <h3><span class="tag fix">fixed</span> The include guard</h3>
+              <p><code>BagInterface.h</code> had its guard commented out (<code>//#ifndef</code>). Restoring <code>#ifndef / #define / #endif</code> prevents double-declaration when several files include it.</p>
+            </div>
+            <div class="callout">Templates stay in the header: <code>Bag.h</code> ends with <code>#include "Bag.cpp"</code> — the correct pattern, because template code must be visible where it is used.</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== NEW: How remove works ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Under the Hood</p>
+            <h2>How remove() Works</h2>
+          </div>
+          <div class="slide-no">08 / 16</div>
+        </header>
+        <div class="content split-wide">
+          <div class="grid">
+            <div class="panel accent-blue">
+              <h3>Find, then swap with the last</h3>
+              <p>Rather than shifting every element down after a deletion, <code>Bag</code> copies the <b>last</b> item into the hole and shrinks the count by one. Removal is <b>O(1)</b> once the item is found.</p>
+              <ul class="list" style="margin-top:10px">
+                <li><code>getIndexOf</code> locates the target with a linear search.</li>
+                <li><code>items[index] = items[itemCount-1]</code> fills the gap.</li>
+                <li><code>itemCount--</code> logically drops the last slot.</li>
+              </ul>
+            </div>
+            <div class="callout">Order is not preserved — acceptable for a bag, where membership and count matter, not position. The cart's display simply lists whatever the bag currently holds.</div>
+          </div>
+          <div class="panel" style="display:grid;align-content:center">
+            <svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;max-height:280px">
+              <!-- before -->
+              <text x="10" y="28" font-size="13" font-weight="800" fill="#b9bfc9" font-family="Inter,sans-serif">Remove index 1 (Sweater):</text>
+              <!-- row of 4 cells -->
+              <g font-family="Cascadia Code, monospace" font-size="12">
+                <rect x="14"  y="44" width="92" height="48" rx="7" fill="rgba(117,124,136,.2)" stroke="rgba(154,161,173,.5)"/>
+                <text x="60" y="66" text-anchor="middle" fill="#fff">T-shirt</text><text x="60" y="82" text-anchor="middle" fill="#9aa1ad">[0]</text>
+
+                <rect x="112" y="44" width="92" height="48" rx="7" fill="rgba(255,127,110,.18)" stroke="rgba(255,127,110,.7)" stroke-width="2"/>
+                <text x="158" y="66" text-anchor="middle" fill="#ffb3a6">Sweater</text><text x="158" y="82" text-anchor="middle" fill="#9aa1ad">[1] ✕</text>
+
+                <rect x="210" y="44" width="92" height="48" rx="7" fill="rgba(117,124,136,.2)" stroke="rgba(154,161,173,.5)"/>
+                <text x="256" y="66" text-anchor="middle" fill="#fff">Towel</text><text x="256" y="82" text-anchor="middle" fill="#9aa1ad">[2]</text>
+
+                <rect x="308" y="44" width="92" height="48" rx="7" fill="rgba(84,210,140,.16)" stroke="rgba(84,210,140,.7)" stroke-width="2"/>
+                <text x="354" y="66" text-anchor="middle" fill="#97e9bd">Shoe</text><text x="354" y="82" text-anchor="middle" fill="#9aa1ad">[3] last</text>
+              </g>
+
+              <!-- curved arrow last -> hole -->
+              <path d="M 354 100 C 354 140, 158 140, 158 102" fill="none" stroke="rgba(84,210,140,.8)" stroke-width="2" stroke-dasharray="5 4"/>
+              <polygon points="158,104 152,118 164,118" fill="rgba(84,210,140,.9)"/>
+              <text x="210" y="150" text-anchor="middle" font-size="11" fill="#97e9bd" font-family="Inter,sans-serif">copy last item into the hole</text>
+
+              <!-- after -->
+              <text x="10" y="196" font-size="13" font-weight="800" fill="#b9bfc9" font-family="Inter,sans-serif">After (itemCount: 4 → 3):</text>
+              <g font-family="Cascadia Code, monospace" font-size="12">
+                <rect x="14"  y="212" width="92" height="48" rx="7" fill="rgba(117,124,136,.2)" stroke="rgba(154,161,173,.5)"/>
+                <text x="60" y="234" text-anchor="middle" fill="#fff">T-shirt</text><text x="60" y="250" text-anchor="middle" fill="#9aa1ad">[0]</text>
+
+                <rect x="112" y="212" width="92" height="48" rx="7" fill="rgba(84,210,140,.13)" stroke="rgba(84,210,140,.6)"/>
+                <text x="158" y="234" text-anchor="middle" fill="#97e9bd">Shoe</text><text x="158" y="250" text-anchor="middle" fill="#9aa1ad">[1]</text>
+
+                <rect x="210" y="212" width="92" height="48" rx="7" fill="rgba(117,124,136,.2)" stroke="rgba(154,161,173,.5)"/>
+                <text x="256" y="234" text-anchor="middle" fill="#fff">Towel</text><text x="256" y="250" text-anchor="middle" fill="#9aa1ad">[2]</text>
+
+                <rect x="308" y="212" width="92" height="48" rx="7" fill="none" stroke="rgba(154,161,173,.25)" stroke-dasharray="4 4"/>
+                <text x="354" y="240" text-anchor="middle" fill="#6f7aa8">unused</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Slide 7: ShoppingCart derived ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Class 3</p>
+            <h2>ShoppingCart — the Derived Class</h2>
+          </div>
+          <div class="slide-no">09 / 16</div>
+        </header>
+        <div class="content split-wide">
+          <div class="panel accent-blue">
+            <h3>What it adds to Bag</h3>
+            <p><code>class ShoppingCart : public Bag&lt;Item&gt;</code> inherits the whole collection, then layers on a <code>totalPrice</code> and <b>overrides</b> two methods:</p>
+            <ul class="list" style="margin-top:10px">
+              <li><b>add</b> — calls <code>Bag&lt;Item&gt;::add</code>, and on success adds <code>quantity × price</code> to the total.</li>
+              <li><b>remove</b> — calls <code>Bag&lt;Item&gt;::remove</code>, and on success subtracts that cost.</li>
+              <li><b>getTotalPrice</b> — a <code>const</code> getter for the running total.</li>
+            </ul>
+          </div>
+          <div class="grid">
+            <div class="panel accent-coral">
+              <h3><span class="tag fix">fixed</span> Total only on success</h3>
+              <p>The original always adjusted the total — even when the bag was full or the item wasn't found. Now the total changes <b>only when the Bag operation actually succeeded</b>.</p>
+            </div>
+            <div class="callout green">Calling the base version with <code>Bag&lt;Item&gt;::add(...)</code> is how an override reuses the inherited behavior instead of rewriting it.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Slide 8: ShoppingCart code ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Code Listing · ShoppingCart.cpp</p>
+            <h2>ShoppingCart — Overriding add &amp; remove <span class="tag fix">corrected</span></h2>
+          </div>
+          <div class="slide-no">10 / 16</div>
+        </header>
+        <div class="content split-code">
+          <div class="code" id="codeCart"></div>
+          <div class="grid">
+            <div class="panel accent-green">
+              <h3>Reuse, then extend</h3>
+              <p>Each override first delegates to the inherited <code>Bag&lt;Item&gt;</code> method and captures whether it worked, then updates <code>totalPrice</code> only in the success case.</p>
+            </div>
+            <div class="panel accent-blue">
+              <h3>Encapsulated total</h3>
+              <p><code>totalPrice</code> is private; the only way to read it is the <code>const</code> <code>getTotalPrice()</code> getter, so the running total can never drift out of sync.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 9: LIVE interactive shopping cart ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Interactive · Runs in this slide</p>
+            <h2>Run the Shopping Cart</h2>
+          </div>
+          <div class="slide-no">11 / 16</div>
+        </header>
+        <div class="content">
+          <div class="demo-stage">
+            <p class="note" style="margin:0 0 2px">This cart runs the <b>same logic as the C++ classes</b>: a Bag with capacity 10, <code>add</code> / <code>remove</code> that match an item on name + price + quantity (<code>operator==</code>), duplicates allowed, and a total price that updates only when the Bag operation succeeds.</p>
+            <div class="controls-row" style="gap:14px;align-items:flex-end">
+              <div>
+                <div style="font-size:12px;color:var(--soft);font-weight:700;margin-bottom:4px">NAME</div>
+                <input id="scName" type="text" value="T-shirt" style="width:120px">
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--soft);font-weight:700;margin-bottom:4px">UNIT PRICE</div>
+                <input id="scPrice" type="number" step="0.01" value="19.99" style="width:90px">
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--soft);font-weight:700;margin-bottom:4px">QTY</div>
+                <input id="scQty" type="number" value="2" style="width:64px">
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="action-btn" id="scAdd">+ Add</button>
+                <button class="action-btn ghost" id="scRemove">− Remove</button>
+                <button class="action-btn ghost" id="scSeed">Load sample order</button>
+                <button class="action-btn ghost" id="scClear">Clear</button>
+              </div>
+            </div>
+            <div class="ring-wrap" style="grid-template-columns:1.15fr .85fr">
+              <div class="panel" style="min-height:0;padding:0;overflow:hidden">
+                <table class="table" style="margin:0">
+                  <thead><tr><th style="padding-left:16px">Name</th><th>Unit Price</th><th>Quantity</th></tr></thead>
+                  <tbody id="scRows"></tbody>
+                </table>
+                <div id="scTotal" style="padding:12px 16px;border-top:1px solid var(--line);font-weight:800;color:#fff;font-size:18px">Total charge: $0.00</div>
+              </div>
+              <div class="log" id="scLog" style="min-height:220px;max-height:320px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 10: The separate-compilation bug ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">The Main Bug</p>
+            <h2>Why It Wouldn't Compile Separately</h2>
+          </div>
+          <div class="slide-no">12 / 16</div>
+        </header>
+        <div class="content two">
+          <div class="grid">
+            <div class="panel accent-coral">
+              <h3><span class="tag bug">bug</span> .cpp included inside .h</h3>
+              <p>The original <code>Item.h</code> ended with <code>#include "Item.cpp"</code>, and <code>ShoppingCart.h</code> with <code>#include "ShoppingCart.cpp"</code>.</p>
+              <p style="margin-top:9px">It looked fine when everything was built as one file — but the assignment requires <b>separate compilation</b>, and then the implementations get pulled in twice:</p>
+            </div>
+            <div class="out-term" style="max-height:200px"><span class="wait">$ g++ -c Item.cpp</span>
+<span class="wait">error: redefinition of 'Item::Item()'</span>
+<span class="wait">error: redefinition of 'Item::setName(...)'</span>
+<span class="sys">… every method defined twice …</span></div>
+          </div>
+          <div class="grid">
+            <div class="panel accent-green">
+              <h3><span class="tag fix">fix</span> Headers declare, .cpp defines</h3>
+              <p>Remove <code>#include "Item.cpp"</code> and <code>#include "ShoppingCart.cpp"</code> from the headers. Each <code>.cpp</code> includes only its own header, and the build links the object files:</p>
+            </div>
+            <div class="out-term" style="max-height:220px"><span class="ok">g++ -c Item.cpp -o Item.o</span>
+<span class="ok">g++ -c ShoppingCart.cpp -o ShoppingCart.o</span>
+<span class="ok">g++ -c shopping.cpp -o shopping.o</span>
+<span class="ok">g++ Item.o ShoppingCart.o shopping.o -o shopping</span>
+<span class="sys"># clean build, zero warnings</span></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 11: Bugs fixed table ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Debugging Report</p>
+            <h2>What Was Fixed</h2>
+          </div>
+          <div class="slide-no">13 / 16</div>
+        </header>
+        <div class="content">
+          <div class="panel">
+            <table class="table">
+              <thead><tr><th style="width:30%">Bug</th><th style="width:34%">Symptom</th><th>Fix</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag bug">1</span> .cpp in headers</td><td>Redefinition errors under separate compilation (the required build mode).</td><td>Headers only declare; each .cpp includes its own header; link the .o files.</td></tr>
+                <tr><td><span class="tag bug">2</span> Broken include guard</td><td><code>BagInterface.h</code> had <code>//#ifndef</code> commented out — no real guard.</td><td>Restore <code>#ifndef / #define / #endif</code>.</td></tr>
+                <tr><td><span class="tag bug">3</span> Non-const <code>operator&lt;&lt;</code></td><td>Couldn't print a <code>const Item</code>, so a const cart couldn't be displayed.</td><td>Take the item by <code>const Item&amp;</code>.</td></tr>
+                <tr><td><span class="tag bug">4</span> Total always changed</td><td>add/remove adjusted the total even when the bag was full or item absent.</td><td>Update <code>totalPrice</code> only when the Bag op returns true.</td></tr>
+                <tr><td><span class="tag bug">5</span> Uninitialized Item</td><td>Default constructor left price/quantity as garbage memory.</td><td>Initialize name="", price=0, quantity=0.</td></tr>
+                <tr><td><span class="tag bug">6</span> No interactive client</td><td>main() hard-coded three items; no input loop or modify menu.</td><td>Full client: fill loop, formatted table, add/remove modify menu.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout green">After the fixes, all files build with <code>g++ -std=c++11 -Wall</code> using <b>separate compilation</b> and <b>zero warnings</b>, and the program follows the assignment's sample run.</div>
+        </div>
+      </section>
+
+
+      <!-- ===== Slide 12: Real output ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Verified Output</p>
+            <h2>Real Compiled Run</h2>
+          </div>
+          <div class="slide-no">14 / 16</div>
+        </header>
+        <div class="content two" style="align-content:start">
+          <div class="out-term" style="max-height:580px">Welcome to XXX SHOPPING CENTER.
+--> <span class="h">T-shirt 19.99 2</span>
+Want to continue y/n--> <span class="h">y</span>
+--> <span class="h">Sweater 39.99 1</span>
+Want to continue y/n--> <span class="h">y</span>
+--> <span class="h">Towel 9.99 5</span>
+Want to continue y/n--> <span class="h">n</span>
+-------------------------------------------------
+Here is your order:
+Name                Unit_Price          Quantity
+T-shirt             $19.99              2
+Sweater             $39.99              1
+Towel               $9.99               5
+The total charge is $129.92
+-------------------------------------------------
+Want to modify your order? y/n--> <span class="h">y</span>
+Enter 1: add 2: remove
+--> <span class="h">1</span>
+--> <span class="h">shoe 99.99 1</span>
+<span class="ok">The item is added.</span>
+Want to modify your order? y/n--> <span class="h">y</span>
+--> <span class="h">2</span>
+--> <span class="h">Sweater 29.99 2</span>
+<span class="wait">No such item in your shopping cart!</span>
+--> <span class="h">2</span>
+--> <span class="h">Sweater 39.99 1</span>
+<span class="ok">The item has been removed.</span></div>
+          <div class="grid" style="align-content:start;gap:12px">
+            <div class="panel accent-green">
+              <h3>Every requirement demonstrated</h3>
+              <ul class="list green">
+                <li><b>Fill loop</b> with "Want to continue y/n" works.</li>
+                <li><b>Formatted table</b> with Name / Unit_Price / Quantity columns.</li>
+                <li><b>Add</b> via the modify menu: "The item is added."</li>
+                <li><b>Remove — not in cart:</b> "No such item in your shopping cart!"</li>
+                <li><b>Remove — in cart:</b> "The item has been removed."</li>
+                <li><b>Total</b> updates correctly after each change.</li>
+              </ul>
+            </div>
+            <div class="callout">Both remove cases the assignment demands — an item present and an item absent — are exercised and produce the right message.</div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== NEW: Testing strategy ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">System Testing</p>
+            <h2>How We Tested Every Operation</h2>
+          </div>
+          <div class="slide-no">15 / 16</div>
+        </header>
+        <div class="content">
+          <div class="panel">
+            <table class="table">
+              <thead><tr><th style="width:30%">Test</th><th style="width:34%">Input</th><th>Expected result</th></tr></thead>
+              <tbody>
+                <tr><td>Add several items</td><td>T-shirt, Sweater, Towel, …</td><td>Each stored; total grows by <code>price × qty</code>.</td></tr>
+                <tr><td><b>Duplicate item</b></td><td>T-shirt 19.99 twice</td><td>Both kept as separate entries (duplicates allowed).</td></tr>
+                <tr><td>Add via modify menu</td><td>option 1 → shoe 99.99 1</td><td><span class="tag fix">"The item is added."</span></td></tr>
+                <tr><td><b>Remove — not in cart</b></td><td>Sweater 29.99 2 (wrong price)</td><td><span class="tag bug">"No such item in your shopping cart!"</span></td></tr>
+                <tr><td><b>Remove — in cart</b></td><td>Sweater 39.99 1 (exact match)</td><td><span class="tag fix">"The item has been removed."</span></td></tr>
+                <tr><td>Fill to capacity</td><td>11th add attempt</td><td>Rejected — bag holds at most 10 items.</td></tr>
+                <tr><td>Total after changes</td><td>add then remove</td><td>Running total recomputed correctly each time.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="two" style="display:grid;gap:14px;margin-top:4px">
+            <div class="callout green">The assignment explicitly requires testing <b>remove</b> for both an item that is in the cart and one that is not — both paths are covered and shown on the output slide.</div>
+            <div class="callout">You can reproduce every row live on the "Run the Shopping Cart" slide, or from a CentOS <code>script</code> session for the typescript hand-in.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Slide 13: Summary ===== -->
+      <section class="slide">
+        <header class="slide-head">
+          <div>
+            <p class="kicker">Wrap-up</p>
+            <h2>Summary</h2>
+          </div>
+          <div class="slide-no">16 / 16</div>
+        </header>
+        <div class="content two">
+          <div class="panel accent-blue">
+            <h3>What we built</h3>
+            <ul class="list">
+              <li>An <b>online shopping system</b> using class inheritance: <code>ShoppingCart</code> derived from <code>Bag&lt;Item&gt;</code>.</li>
+              <li><b>Item</b> with name / price / quantity and the <code>==</code>, <code>&gt;&gt;</code>, <code>&lt;&lt;</code> operators.</li>
+              <li><b>Bag&lt;T&gt;</b> templated ADT with add / remove / contains / toVector.</li>
+              <li><b>Six bug fixes</b> — most importantly, restoring <b>separate compilation</b>.</li>
+              <li>A full interactive client matching the assignment's sample run.</li>
+            </ul>
+          </div>
+          <div class="grid">
+            <div class="panel accent-green">
+              <h3>How to compile &amp; run</h3>
+              <p style="font-family:'Cascadia Code',Consolas,monospace;font-size:12.5px;color:#dfe4ff;line-height:1.7">g++ -c Item.cpp<br>g++ -c ShoppingCart.cpp<br>g++ -c shopping.cpp<br>g++ Item.o ShoppingCart.o shopping.o -o shopping<br>./shopping</p>
+            </div>
+            <div class="callout green">Hand-in checklist: bag.h, bag.cpp, bagInterface.h, item.h, item.cpp, shoppingCart.h, shoppingCart.cpp, the client program, a script file of the run, and the design/test/user Word document.</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="controls" aria-label="Presentation controls">
+      <button class="nav-btn" id="prev" aria-label="Previous slide">&lt;</button>
+      <div>
+        <div class="progress"><span id="progressBar"></span></div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="counter" id="counter">1 / 16</span>
+        <button class="nav-btn" id="next" aria-label="Next slide">&gt;</button>
+      </div>
+    </nav>
+  </div>
+  <script>
+  /* =========================================================
+     NAVIGATION CORE
+  ========================================================= */
+  const slides = [...document.querySelectorAll(".slide")];
+  const dots = document.getElementById("dots");
+  const progressBar = document.getElementById("progressBar");
+  const counter = document.getElementById("counter");
+  let current = 0;
+
+  slides.forEach((slide, i) => {
+    const no = slide.querySelector(".slide-no");
+    if (no) no.textContent = `${String(i + 1).padStart(2, "0")} / ${slides.length}`;
+    const dot = document.createElement("button");
+    dot.className = "dot-nav" + (i === 0 ? " active" : "");
+    dot.setAttribute("aria-label", `Go to slide ${i + 1}`);
+    dot.addEventListener("click", () => go(i));
+    dots.appendChild(dot);
+  });
+
+  function go(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((s, i) => s.classList.toggle("active", i === current));
+    [...dots.children].forEach((d, i) => d.classList.toggle("active", i === current));
+    progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    counter.textContent = `${current + 1} / ${slides.length}`;
+  }
+  document.getElementById("prev").addEventListener("click", () => go(current - 1));
+  document.getElementById("next").addEventListener("click", () => go(current + 1));
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    if (["ArrowRight", "PageDown"].includes(e.key)) go(current + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) go(current - 1);
+    if (e.key === "Home") go(0);
+    if (e.key === "End") go(slides.length - 1);
+  });
+
+  /* =========================================================
+     SLIDE 9 — LIVE SHOPPING CART
+     Mirrors the C++ classes:
+       - Bag capacity = 10
+       - add(): append if room (duplicates allowed)
+       - remove(): match on name+price+quantity (operator==), swap-with-last
+       - totalPrice updated only when the Bag op succeeds
+  ========================================================= */
+  const CAP = 10;                 // DEFAULT_BAG_SIZE
+  let cart = [];                  // the Bag<Item> contents
+  let totalPrice = 0;             // ShoppingCart::totalPrice
+
+  const scRows  = document.getElementById("scRows");
+  const scTotal = document.getElementById("scTotal");
+  const scLog   = document.getElementById("scLog");
+
+  function money(x){ return "$" + Number(x).toFixed(2); }
+  function itemsEqual(a, b){ return a.name === b.name && a.price === b.price && a.qty === b.qty; }
+
+  function scLogLine(html, cls){
+    const d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.innerHTML = html;
+    scLog.appendChild(d);
+    while (scLog.children.length > 60) scLog.removeChild(scLog.firstChild);
+    scLog.scrollTop = scLog.scrollHeight;
+  }
+  function renderCart(){
+    if (cart.length === 0){
+      scRows.innerHTML = `<tr><td colspan="3" style="padding:16px;color:var(--soft)">cart is empty</td></tr>`;
+    } else {
+      scRows.innerHTML = cart.map(it =>
+        `<tr><td style="padding-left:16px">${it.name}</td><td>${money(it.price)}</td><td>${it.qty}</td></tr>`).join("");
+    }
+    scTotal.textContent = `Total charge: ${money(totalPrice)}`;
+  }
+  function readForm(){
+    const name = (document.getElementById("scName").value || "").trim() || "item";
+    const price = parseFloat(document.getElementById("scPrice").value || "0") || 0;
+    const qty = parseInt(document.getElementById("scQty").value || "0", 10) || 0;
+    return { name, price, qty };
+  }
+  // ShoppingCart::add  (Bag::add then adjust total on success)
+  function cartAdd(it){
+    if (cart.length >= CAP){          // bag full
+      scLogLine(`<span class="ev-wait">add("${it.name}") &rarr; cart is full (max ${CAP})</span>`, "ev-wait");
+      return false;
+    }
+    cart.push(it);
+    totalPrice += it.qty * it.price;
+    scLogLine(`<span class="ev-ok">add &rarr; ${it.name} ${money(it.price)} ×${it.qty}  (+${money(it.qty*it.price)})</span>`, "ev-ok");
+    return true;
+  }
+  // ShoppingCart::remove (Bag::remove matches on ==, then adjust total on success)
+  function cartRemove(it){
+    const idx = cart.findIndex(c => itemsEqual(c, it));
+    if (idx === -1){
+      scLogLine(`<span class="ev-wait">remove("${it.name}" ${money(it.price)} ×${it.qty}) &rarr; No such item in your shopping cart!</span>`, "ev-wait");
+      return false;
+    }
+    // swap-with-last, exactly like Bag<ItemType>::remove
+    cart[idx] = cart[cart.length - 1];
+    cart.pop();
+    totalPrice -= it.qty * it.price;
+    if (Math.abs(totalPrice) < 1e-9) totalPrice = 0;
+    scLogLine(`<span class="ev-rel">remove &rarr; ${it.name} ${money(it.price)} ×${it.qty}  (−${money(it.qty*it.price)})  — item removed</span>`, "ev-rel");
+    return true;
+  }
+
+  document.getElementById("scAdd").addEventListener("click", () => { cartAdd(readForm()); renderCart(); });
+  document.getElementById("scRemove").addEventListener("click", () => { cartRemove(readForm()); renderCart(); });
+  document.getElementById("scClear").addEventListener("click", () => {
+    cart = []; totalPrice = 0; scLog.innerHTML = "";
+    scLogLine(`<span class="ev-sys">cart cleared.</span>`, "ev-sys"); renderCart();
+  });
+  document.getElementById("scSeed").addEventListener("click", () => {
+    cart = []; totalPrice = 0; scLog.innerHTML = "";
+    scLogLine(`<span class="ev-elect">— loading sample order —</span>`, "ev-elect");
+    [["T-shirt",19.99,2],["Sweater",39.99,1],["iphone-case",25.50,3],["Towel",9.99,5],["T-shirt",19.99,3]]
+      .forEach(([name,price,qty]) => cartAdd({name,price,qty}));
+    renderCart();
+  });
+  // Enter key in any field = Add
+  ["scName","scPrice","scQty"].forEach(id =>
+    document.getElementById(id).addEventListener("keydown", e => { if (e.key === "Enter"){ cartAdd(readForm()); renderCart(); } }));
+
+  scLogLine(`<span class="ev-sys">Cart ready (capacity ${CAP}). Add items, or load the sample order.</span>`, "ev-sys");
+  renderCart();
+
+  /* =========================================================
+     C++ CODE INJECTION with light syntax highlighting
+  ========================================================= */
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function hiCode(code){
+    let e = esc(code);
+    // 1) pull string literals out FIRST, replace with safe placeholders
+    const strs = [];
+    e = e.replace(/(&quot;[^&]*?&quot;|"[^"]*"|'[^']*')/g, m => {
+      strs.push(m); return `\u0001STR${strs.length - 1}END\u0001`;
+    });
+    // 2) highlight keywords / functions / numbers (placeholders are inert: no \b digit runs alone)
+    e = e.replace(/\b(int|double|bool|void|class|public|private|protected|friend|const|return|if|else|for|while|this|using|namespace|string|true|false|virtual|static)\b/g, '<span class="kw">$1</span>');
+    e = e.replace(/\b(Item|Bag|ShoppingCart|BagInterface|istream|ostream|vector|cout|cin|getName|getPrice|getQuantity|setName|setPrice|setQuantity|getTotalPrice|add|remove|toVector|push_back)\b/g, '<span class="fn">$1</span>');
+    e = e.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+    // 3) restore the string literals, now wrapped in their own span
+    e = e.replace(/\u0001STR(\d+)END\u0001/g, (_, i) => `<span class="str">${strs[+i]}</span>`);
+    return e;
+  }
+  function hi(raw){
+    const lines = raw.split("\n").map(line => {
+      let mark = "";
+      if (/\/\/\s*<<FIX>>/.test(line)) { mark = "hl"; line = line.replace(/\/\/\s*<<FIX>>\s*/, "// ✔ "); }
+      if (/\/\/\s*<<BUG>>/.test(line)) { mark = "bad"; line = line.replace(/\/\/\s*<<BUG>>\s*/, "// ✘ "); }
+      const ci = line.indexOf("//");
+      let html;
+      if (ci >= 0) {
+        html = hiCode(line.slice(0, ci)) + `<span class="cm">${esc(line.slice(ci))}</span>`;
+      } else if (/^\s*#/.test(line)) {
+        html = `<span class="kw">${esc(line)}</span>`;
+      } else {
+        html = hiCode(line);
+      }
+      return mark ? `<span class="${mark}">${html}</span>` : html;
+    });
+    return lines.join("\n");
+  }
+
+  const ITEM_CODE = `// Item.h — declaration (header DECLARES only)
+class Item {
+private:
+  string name;
+  double price;
+  int    quantity;
+public:
+  Item();                          // default ctor
+  Item(string n, double p, int q); // full ctor
+  void setName(string n);
+  void setPrice(double p);
+  void setQuantity(int q);
+  const string& getName() const;   // getters are const
+  double getPrice() const;
+  int    getQuantity() const;
+  friend istream& operator>>(istream&, Item&);  // friend input
+};
+bool operator==(const Item& a, const Item& b);
+// <<FIX>> const Item& so a const item can be printed
+ostream& operator<<(ostream& os, const Item& source);
+
+// Item.cpp — definitions
+Item::Item() : name(""), price(0.0), quantity(0) { }  // <<FIX>> init
+
+bool operator==(const Item& a, const Item& b) {
+  return a.getName()  == b.getName()
+      && a.getPrice() == b.getPrice()
+      && a.getQuantity() == b.getQuantity();
+}
+ostream& operator<<(ostream& os, const Item& s) {
+  return os << s.getName() << " $" << s.getPrice()
+            << " - " << s.getQuantity() << " unit(s)";
+}`;
+
+  const CART_CODE = `// ShoppingCart.cpp — derived from Bag<Item>
+ShoppingCart::ShoppingCart() : totalPrice(0.0) { }
+
+// override add(): reuse Bag, adjust total ONLY on success
+bool ShoppingCart::add(const Item& newItem) {
+  bool added = Bag<Item>::add(newItem);   // call the base class
+  if (added)                              // <<FIX>> only if it fit
+    totalPrice += newItem.getQuantity() * newItem.getPrice();
+  return added;
+}
+
+// override remove(): subtract cost ONLY when the item was found
+bool ShoppingCart::remove(const Item& anItem) {
+  bool removed = Bag<Item>::remove(anItem);
+  if (removed)                            // <<FIX>> only if present
+    totalPrice -= anItem.getQuantity() * anItem.getPrice();
+  return removed;
+}
+
+double ShoppingCart::getTotalPrice() const { return totalPrice; }
+
+// ShoppingCart.h  (header DECLARES only — no #include "ShoppingCart.cpp")
+class ShoppingCart : public Bag<Item> {   // inheritance
+private:
+  double totalPrice;
+public:
+  ShoppingCart();
+  double getTotalPrice() const;
+  bool add(const Item& newItem);          // override
+  bool remove(const Item& anItem);        // override
+};`;
+
+  document.getElementById("codeItem").innerHTML = hi(ITEM_CODE);
+  document.getElementById("codeCart").innerHTML = hi(CART_CODE);
+
+  /* Initialize the view last, after every variable and function exists */
+  go(0);
+  progressBar.style.width = `${(1 / slides.length) * 100}%`;
+  </script>
+
+</body>
+</html>
